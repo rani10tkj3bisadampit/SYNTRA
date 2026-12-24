@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profil | SYNTRA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dash-page">
+
+  <main class="dash-container">
+
+    <header class="dash-header">
+      <div class="dash-logo">SN</div>
+      <div>
+        <h1>Profil Siswa</h1>
+        <p>Identitas dan Statistik Akademik</p>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <h2>👤 Profil Akademik</h2>
+      <h1 id="namaProfil">Siswa</h1>
+      <p>🟢 Status: Siswa Aktif</p>
+    </section>
+
+    <div class="login-card">
+      <h2>🏫 Informasi Siswa</h2>
+      <p><strong>Kelas:</strong> X TKJ 3</p>
+      <p><strong>Jurusan:</strong> Teknik Komputer dan Jaringan</p>
+      <p><strong>Sekolah:</strong> SMK Bina Bangsa Dampit</p>
+    </div>
+
+    <h3>📊 Statistik Akademik</h3>
+
+    <section class="stat-grid">
+
+      <div class="stat-card">
+        <p>Rata-rata Nilai</p>
+        <h2 id="rataProfil">—</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Mapel Dinilai</p>
+        <h2 id="jumlahNilai">0 / 3</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Nilai Tertinggi</p>
+        <h2 id="nilaiTertinggi">—</h2>
+      </div>
+
+    </section>
+
+    <h3>📅 Statistik Kehadiran</h3>
+
+    <section class="stat-grid">
+
+      <div class="stat-card">
+        <p>Hadir</p>
+        <h2 id="profilHadir" style="color: #16a34a;">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Izin</p>
+        <h2 id="profilIzin" style="color: #2563eb;">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Sakit</p>
+        <h2 id="profilSakit" style="color: #d97706;">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Alpa</p>
+        <h2 id="profilAlpa" style="color: #dc2626;">0</h2>
+      </div>
+
+    </section>
+
+    <div class="login-card">
+      <p>Persentase Kehadiran</p>
+      <h1 id="persenHadir">—</h1>
+
+      <div style="background: #e5e7eb; border-radius: 10px; overflow: hidden; height: 12px;">
+        <div id="barHadir" style="background: #16a34a; width: 0%; height: 100%;"></div>
+      </div>
+
+      <p id="totalAbsensi">Total absensi: 0</p>
+    </div>
+
+    <button onclick="location.href='dashboard.html'">
+      ← Kembali ke Dashboard
+    </button>
+
+    <footer>SYNTRA • Version 0.7</footer>
+
+  </main>
+
+  <script>
+    const namaAsli =
+      sessionStorage.getItem("namaSiswa") || "Siswa";
+
+    const nama = (sessionStorage.getItem("namaSiswa") || "")
+      .trim().toLowerCase();
+
+    document.getElementById("namaProfil").textContent =
+      namaAsli;
+
+    // STATISTIK NILAI
+
+    const nilaiSah = [];
+
+    for (let i = 0; i < 3; i++) {
+      const nilai = nama
+        ? localStorage.getItem("nilai_" + nama + "_" + i)
+        : null;
+
+      if (
+        nilai !== null &&
+        nilai.trim() !== "" &&
+        Number.isFinite(Number(nilai))
+      ) {
+        nilaiSah.push(Number(nilai));
+      }
+    }
+
+    document.getElementById("jumlahNilai").textContent =
+      nilaiSah.length + " / 3";
+
+    if (nilaiSah.length > 0) {
+      const totalNilai = nilaiSah.reduce(
+        (a, b) => a + b, 0
+      );
+
+      document.getElementById("rataProfil").textContent =
+        (totalNilai / nilaiSah.length).toFixed(2);
+
+      document.getElementById("nilaiTertinggi").textContent =
+        Math.max(...nilaiSah);
+    }
+
+    // STATISTIK KEHADIRAN
+
+    const dataAbsensi = JSON.parse(
+      localStorage.getItem("absensi_" + nama) || "[]"
+    );
+
+    const rekap = {
+      hadir: 0,
+      izin: 0,
+      sakit: 0,
+      alpa: 0
+    };
+
+    dataAbsensi.forEach(item => {
+      if (item && item.status in rekap) {
+        rekap[item.status]++;
+      }
+    });
+
+    document.getElementById("profilHadir").textContent =
+      rekap.hadir;
+
+    document.getElementById("profilIzin").textContent =
+      rekap.izin;
+
+    document.getElementById("profilSakit").textContent =
+      rekap.sakit;
+
+    document.getElementById("profilAlpa").textContent =
+      rekap.alpa;
+
+    const total =
+      rekap.hadir + rekap.izin + rekap.sakit + rekap.alpa;
+
+    document.getElementById("totalAbsensi").textContent =
+      "Total absensi: " + total;
+
+    if (total > 0) {
+      const persen = (rekap.hadir / total) * 100;
+
+      document.getElementById("persenHadir").textContent =
+        persen.toFixed(1) + "%";
+
+      document.getElementById("barHadir").style.width =
+        persen + "%";
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | SYNTRA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main class="login-card">
+    <div class="logo">SN</div>
+
+    <h1>SYNTRA</h1>
+    <p>Smart Academic Management System</p>
+
+    <label for="email">Email</label>
+    <input
+      type="email"
+      id="email"
+      placeholder="Masukkan email"
+      autocomplete="email"
+    >
+
+    <label for="password">Kata Sandi</label>
+    <input
+      type="password"
+      id="password"
+      placeholder="Masukkan kata sandi"
+      autocomplete="current-password"
+    >
+
+    <button type="button" id="masuk">
+      Masuk
+    </button>
+
+    <p id="pesan" role="status"></p>
+  </main>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

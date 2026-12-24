@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard SYNTRA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dash-page">
+
+  <main class="dash-container">
+
+    <header class="dash-header">
+      <div class="dash-logo">SN</div>
+      <div>
+        <h1>SYNTRA</h1>
+        <p>Portal Akademik</p>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <h2 id="sapaan">Selamat datang! 👋</h2>
+      <p>Dashboard Akademik Siswa</p>
+    </section>
+
+    <h3>📊 Statistik Akademik</h3>
+
+    <section class="stat-grid">
+
+      <div class="stat-card">
+        <p>Total Tugas</p>
+        <h2>3</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Terkumpul</p>
+        <h2 id="terkumpul">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Belum Terkumpul</p>
+        <h2 id="belum">3</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Progres</p>
+        <h2 id="progres">0%</h2>
+      </div>
+
+    </section>
+
+    <div class="progress-track">
+      <div id="progress-bar"></div>
+    </div>
+
+    <h3>Menu Utama</h3>
+
+    <div class="dash-grid">
+
+      <button onclick="location.href='tugas.html'">
+        <span>📚</span>
+        Tugas
+      </button>
+
+      <button onclick="location.href='nilai.html'">
+        <span>📊</span>
+        Nilai
+      </button>
+
+      <button onclick="location.href='absensi.html'">
+        <span>📅</span>
+        Absensi
+      </button>
+
+      <button onclick="location.href='profil.html'">
+        <span>👤</span>
+        Profil
+      </button>
+
+    </div>
+
+    <button class="logout-btn" onclick="keluar()">
+      Keluar
+    </button>
+
+    <footer>
+      SYNTRA • Version 0.3
+    </footer>
+
+  </main>
+  <script>
+    const nama = sessionStorage.getItem("namaSiswa") || "Siswa";
+
+    document.getElementById("sapaan").textContent =
+      "Selamat datang, " + nama + "! 👋";
+
+    const daftarTugas = [
+      "tugasCloud_" + nama,
+      "tugas2_" + nama,
+      "tugas3_" + nama
+    ];
+
+    const total = daftarTugas.length;
+
+    const selesai = daftarTugas.filter(
+      kunci => localStorage.getItem(kunci)
+    ).length;
+
+    const belum = total - selesai;
+    const persen = Math.round((selesai / total) * 100);
+
+    document.getElementById("terkumpul").textContent = selesai;
+    document.getElementById("belum").textContent = belum;
+    document.getElementById("progres").textContent = persen + "%";
+
+    document.getElementById("progress-bar").style.width =
+      persen + "%";
+
+        function keluar() {
+      sessionStorage.removeItem("namaSiswa");
+      location.href = "index.html";
+    }
+
+  </script>
+
+</body>
+</html>
