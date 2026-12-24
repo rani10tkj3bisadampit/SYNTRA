@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tugas | SYNTRA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="dashboard">
+    <h1>📚 Daftar Tugas</h1>
+    <p>Kelola tugas sekolah di sini.</p>
+
+    <div class="login-card">
+      
+<h2>☁️ Cloud Computing</h2>
+<p>📘 Dasar-Dasar TKJ</p>
+<p>📝 Buat presentasi tentang dasar cloud computing.</p>
+<p>📅 Deadline: 5 Januari 2027</p>
+
+      <input type="file" id="file1">
+      <button onclick="kumpulkan(1)">Kumpulkan</button>
+      <p id="status1"></p>
+    </div>
+
+    
+<div class="login-card">
+  <h2>🌐 Jaringan Komputer</h2>
+  <p>📘 Dasar-Dasar TKJ</p>
+  <p>📝 Buat rangkuman tentang topologi jaringan.</p>
+  <p>📅 Deadline: 8 Januari 2027</p>
+
+  <input type="file" id="file2">
+  <button onclick="kumpulkan(2)">Kumpulkan</button>
+  <p id="status2"></p>
+</div>
+
+
+    <div class="login-card">
+      
+<h2>💻 Sistem Operasi</h2>
+<p>📘 Dasar-Dasar TKJ</p>
+<p>📝 Jelaskan perbedaan Windows dan Linux.</p>
+<p>📅 Deadline: 10 Januari 2027</p>
+
+
+      <input type="file" id="file3">
+      <button onclick="kumpulkan(3)">Kumpulkan</button>
+      <p id="status3"></p>
+    </div>
+
+    <button onclick="location.href='dashboard.html'">
+      ← Kembali ke Dashboard
+    </button>
+  </main>
+
+  <script>
+    const nama = sessionStorage.getItem("namaSiswa") || "Siswa";
+
+    function kunci(id) {
+      if (id === 1) return "tugasCloud_" + nama;
+      return "tugas" + id + "_" + nama;
+    }
+
+    function tampilkanStatus(id) {
+      const status = document.getElementById("status" + id);
+      const namaFile = localStorage.getItem(kunci(id));
+
+      if (namaFile) {
+        status.textContent = "🟢 Sudah dikumpulkan: " + namaFile;
+        status.style.color = "#86efac";
+      } else {
+        status.textContent = "🔴 Belum dikumpulkan";
+        status.style.color = "#fca5a5";
+      }
+    }
+
+    function kumpulkan(id) {
+      const file = document.getElementById("file" + id);
+
+      if (file.files.length === 0) {
+        alert("Pilih berkas tugas terlebih dahulu!");
+        return;
+      }
+
+      localStorage.setItem(kunci(id), file.files[0].name);
+      tampilkanStatus(id);
+    }
+
+    tampilkanStatus(1);
+    tampilkanStatus(2);
+    tampilkanStatus(3);
+  </script>
+
+</body>
+</html>
+

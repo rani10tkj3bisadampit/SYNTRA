@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Absensi | SYNTRA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dash-page">
+
+  <main class="dash-container">
+
+    <header class="dash-header">
+      <div class="dash-logo">SN</div>
+      <div>
+        <h1>Absensi</h1>
+        <p>Rekap Kehadiran Siswa</p>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <h2 id="nama">Data Kehadiran</h2>
+      <p>Riwayat absensi akademik</p>
+    </section>
+
+    <h3>📊 Statistik Kehadiran</h3>
+
+    <section class="stat-grid">
+
+      <div class="stat-card">
+        <p>Hadir</p>
+        <h2 id="hadir" style="color: #16a34a;">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Izin</p>
+        <h2 id="izin" style="color: #2563eb;">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Sakit</p>
+        <h2 id="sakit" style="color: #d97706;">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Alpa</p>
+        <h2 id="alpa" style="color: #dc2626;">0</h2>
+      </div>
+
+    </section>
+
+    <h3>📅 Riwayat Absensi</h3>
+
+    <div class="login-card" id="riwayat">
+      <p>Memuat data absensi...</p>
+    </div>
+
+    <button onclick="location.href='dashboard.html'">
+      ← Kembali ke Dashboard
+    </button>
+
+    <footer>
+      SYNTRA • Version 0.7
+    </footer>
+
+  </main>
+
+  <script type="module">
+
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+    import {
+      getAuth,
+      onAuthStateChanged
+    } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      onSnapshot
+    } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFLpyYBsHC-Yyllqhk-JAJR3f0q0PY8yc",
+      authDomain: "classhub-ranixtkj3.firebaseapp.com",
+      projectId: "classhub-ranixtkj3",
+      storageBucket: "classhub-ranixtkj3.firebasestorage.app",
+      messagingSenderId: "15566165915",
+      appId: "1:15566165915:web:85078d13688f508484333e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const elNama = document.getElementById("nama");
+    const elRiwayat = document.getElementById("riwayat");
+
+    onAuthStateChanged(auth, async (user) => {
+
+      if (!user) {
+        location.href = "index.html";
+        return;
+      }
+
+      try {
+
+        const userSnap = await getDoc(
+          doc(db, "users", user.uid)
+        );
+
+        const namaSiswa = userSnap.exists()
+          ? userSnap.data().nama || user.email
+          : user.email;
+
+        elNama.textContent = "Kehadiran " + namaSiswa;
+
+        // ABSENSI REALTIME
+
+        const referensi = collection(
+          db, "users", user.uid, "absensi"
+        );
+
+        onSnapshot(referensi, (snapshot) => {
+
+          const jumlah = {
+            hadir: 0,
+            izin: 0,
+            sakit: 0,
+            alpa: 0
+          };
+
+          const daftar = [];
+
+          snapshot.forEach((dok) => {
+
+            const data = dok.data();
+
+            daftar.push({
+              tanggal: data.tanggal || dok.id,
+              status: (data.status || "").toLowerCase()
+            });
+
+          });
+
+          daftar.sort((a, b) =>
+            b.tanggal.localeCompare(a.tanggal)
+          );
+
+          elRiwayat.innerHTML = "";
+
+          if (daftar.length === 0) {
+
+            elRiwayat.textContent =
+              "Belum ada data absensi.";
+
+          } else {
+
+            daftar.forEach((item) => {
+
+              if (item.status in jumlah) {
+                jumlah[item.status]++;
+              }
+
+              const baris = document.createElement("p");
+
+              baris.textContent =
+                item.tanggal + " — " +
+                item.status.toUpperCase();
+
+              elRiwayat.appendChild(baris);
+
+            });
+
+          }
+
+          for (const status of Object.keys(jumlah)) {
+
+            document.getElementById(status).textContent =
+              jumlah[status];
+
+          }
+
+        }, (error) => {
+
+          elRiwayat.textContent =
+            "Gagal memuat absensi: " + error.code;
+
+        });
+
+      } catch (error) {
+
+        elRiwayat.textContent =
+          "Terjadi kesalahan: " + error.code;
+
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>

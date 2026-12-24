@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nilai | SYNTRA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dash-page">
+
+  <main class="dash-container">
+
+    <header class="dash-header">
+      <div class="dash-logo">SN</div>
+      <div>
+        <h1>Nilai Siswa</h1>
+        <p>Rekap Akademik</p>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <h2 id="nama">Data Nilai</h2>
+      <p>Daftar nilai mata pelajaran</p>
+    </section>
+
+    <section class="stat-grid">
+
+      <div class="stat-card">
+        <p>Rata-rata</p>
+        <h2 id="rataRata">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Jumlah Nilai</p>
+        <h2 id="jumlahNilai">0</h2>
+      </div>
+
+    </section>
+
+    <h3>📚 Daftar Nilai</h3>
+
+    <div class="login-card" id="daftarNilai">
+      <p>Memuat data nilai...</p>
+    </div>
+
+    <button onclick="location.href='dashboard.html'">
+      ← Kembali ke Dashboard
+    </button>
+
+    <footer>
+      SYNTRA • Version 0.7
+    </footer>
+
+  </main>
+
+  <script type="module">
+
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+    import {
+      getAuth,
+      onAuthStateChanged
+    } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      onSnapshot
+    } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFLpyYBsHC-Yyllqhk-JAJR3f0q0PY8yc",
+      authDomain: "classhub-ranixtkj3.firebaseapp.com",
+      projectId: "classhub-ranixtkj3",
+      storageBucket: "classhub-ranixtkj3.firebasestorage.app",
+      messagingSenderId: "15566165915",
+      appId: "1:15566165915:web:85078d13688f508484333e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const elNama = document.getElementById("nama");
+    const elDaftar = document.getElementById("daftarNilai");
+    const elRata = document.getElementById("rataRata");
+    const elJumlah = document.getElementById("jumlahNilai");
+
+    let berhentiMendengar = null;
+
+    onAuthStateChanged(auth, async (user) => {
+
+      if (berhentiMendengar) {
+        berhentiMendengar();
+        berhentiMendengar = null;
+      }
+
+      if (!user) {
+        location.href = "index.html";
+        return;
+      }
+
+      try {
+
+        const profil = await getDoc(
+          doc(db, "users", user.uid)
+        );
+
+        const nama = profil.exists()
+          ? profil.data().nama || user.email
+          : user.email;
+
+        elNama.textContent = "Nilai " + nama;
+
+        const referensi = collection(
+          db, "users", user.uid, "nilai"
+        );
+
+        berhentiMendengar = onSnapshot(
+          referensi,
+          (snapshot) => {
+
+            elDaftar.innerHTML = "";
+
+            let total = 0;
+            let jumlah = 0;
+
+            if (snapshot.empty) {
+              elDaftar.textContent =
+                "Belum ada nilai dari guru.";
+
+              elRata.textContent = "0";
+              elJumlah.textContent = "0";
+              return;
+            }
+
+            snapshot.forEach((dok) => {
+
+              const data = dok.data();
+              const nilai = Number(data.nilai);
+
+              if (!Number.isFinite(nilai)) return;
+
+              total += nilai;
+              jumlah++;
+
+              const kartu = document.createElement("div");
+              kartu.className = "stat-card";
+              kartu.style.marginBottom = "12px";
+
+              const mapel = document.createElement("p");
+              mapel.textContent =
+                data.mataPelajaran || "Mata Pelajaran";
+
+              const angka = document.createElement("h2");
+              angka.textContent = nilai;
+              angka.style.color = "#16a34a";
+
+              kartu.appendChild(mapel);
+              kartu.appendChild(angka);
+              elDaftar.appendChild(kartu);
+
+            });
+
+            elJumlah.textContent = jumlah;
+
+            elRata.textContent = jumlah
+              ? (total / jumlah).toFixed(1)
+              : "0";
+
+          },
+          (error) => {
+
+            elDaftar.textContent =
+              "Gagal memuat nilai: " + error.code;
+
+          }
+        );
+
+      } catch (error) {
+
+        elDaftar.textContent =
+          "Terjadi kesalahan: " + error.code;
+
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>

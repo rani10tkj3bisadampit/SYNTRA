@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Guru | SYNTRA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dash-page">
+
+  <main class="dash-container">
+
+    <header class="dash-header">
+      <div class="dash-logo">SN</div>
+      <div>
+        <h1>Panel Guru</h1>
+        <p>Manajemen Akademik</p>
+      </div>
+    </header>
+
+    <!-- INPUT NILAI -->
+
+    <div class="login-card">
+
+      <h2>Input Nilai</h2>
+
+      <label for="namaSiswa">Nama Siswa</label>
+
+      <select id="namaSiswa">
+        <option value="">-- Pilih Siswa --</option>
+      </select>
+
+      <label for="mapel">Mata Pelajaran</label>
+
+      <select id="mapel">
+        <option value="0">Dasar-Dasar TKJ</option>
+        <option value="1">Jaringan Komputer</option>
+        <option value="2">Sistem Operasi</option>
+      </select>
+
+      <label for="nilai">Nilai</label>
+
+      <input
+        type="number"
+        id="nilai"
+        min="0"
+        max="100"
+        placeholder="0–100"
+      >
+
+      <button id="btnNilai">
+        Simpan Nilai
+      </button>
+
+      <p id="pesanNilai"></p>
+
+    </div>
+
+    <!-- INPUT ABSENSI -->
+
+    <div class="login-card">
+
+      <h2>Input Absensi</h2>
+
+      <label for="namaAbsen">Nama Siswa</label>
+
+      <select id="namaAbsen">
+        <option value="">-- Pilih Siswa --</option>
+      </select>
+
+      <label for="tanggal">Tanggal</label>
+
+      <input type="date" id="tanggal">
+
+      <label for="status">Status Kehadiran</label>
+
+      <select id="status">
+        <option value="hadir">Hadir</option>
+        <option value="izin">Izin</option>
+        <option value="sakit">Sakit</option>
+        <option value="alpa">Alpa</option>
+      </select>
+
+      <button id="btnAbsen">
+        Simpan Absensi
+      </button>
+
+      <p id="pesanAbsen"></p>
+
+    </div>
+
+    <!-- LOGOUT -->
+
+    <button id="btnLogout" class="logout-btn">
+      ← Keluar ke Halaman Login
+    </button>
+
+    <footer>
+      SYNTRA • Version 0.6
+    </footer>
+
+  </main>
+
+  <script type="module">
+
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      getDocs,
+      doc,
+      setDoc
+    } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFLpyYBsHC-Yyllqhk-JAJR3f0q0PY8yc",
+      authDomain: "classhub-ranixtkj3.firebaseapp.com",
+      projectId: "classhub-ranixtkj3",
+      storageBucket: "classhub-ranixtkj3.firebasestorage.app",
+      messagingSenderId: "15566165915",
+      appId: "1:15566165915:web:85078d13688f508484333e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+
+    const auth = getAuth(app);
+
+    const db = getFirestore(app);
+
+    const pesanNilai = document.getElementById("pesanNilai");
+
+    const pesanAbsen = document.getElementById("pesanAbsen");
+
+    const btnNilai = document.getElementById("btnNilai");
+
+    const btnAbsen = document.getElementById("btnAbsen");
+
+    const daftarMapel = [
+      "Dasar-Dasar TKJ",
+      "Jaringan Komputer",
+      "Sistem Operasi"
+    ];
+
+    btnNilai.disabled = true;
+    btnAbsen.disabled = true;
+
+    // MEMUAT DAFTAR SISWA
+
+    onAuthStateChanged(auth, async (user) => {
+
+      if (!user) {
+        location.href = "index.html";
+        return;
+      }
+
+      try {
+
+        const daftar = query(
+          collection(db, "users"),
+          where("role", "==", "siswa")
+        );
+
+        const hasil = await getDocs(daftar);
+
+        for (const id of ["namaSiswa", "namaAbsen"]) {
+
+          const dropdown = document.getElementById(id);
+
+          dropdown.innerHTML =
+            '<option value="">-- Pilih Siswa --</option>';
+
+          hasil.forEach((dokumen) => {
+
+            const siswa = dokumen.data();
+
+            const opsi = document.createElement("option");
+
+            opsi.value = dokumen.id;
+
+            opsi.textContent = siswa.nama;
+
+            dropdown.appendChild(opsi);
+
+          });
+
+        }
+
+        btnNilai.disabled = false;
+        btnAbsen.disabled = false;
+
+      } catch (error) {
+
+        pesanNilai.textContent =
+          "Gagal memuat siswa: " + error.code;
+
+        pesanNilai.style.color = "#f87171";
+
+      }
+
+    });
+
+    // SIMPAN NILAI
+
+    btnNilai.addEventListener("click", async () => {
+
+      const uid = document.getElementById("namaSiswa").value;
+
+      const mapel = document.getElementById("mapel").value;
+
+      const nilai = document.getElementById("nilai").value;
+
+      if (!uid || nilai === "" ||
+          Number(nilai) < 0 || Number(nilai) > 100) {
+
+        pesanNilai.textContent =
+          "Lengkapi data dengan benar!";
+
+        pesanNilai.style.color = "#f87171";
+
+        return;
+      }
+
+      try {
+
+        btnNilai.disabled = true;
+
+        pesanNilai.textContent = "Sedang menyimpan...";
+
+        await setDoc(
+          doc(db, "users", uid, "nilai", mapel),
+          {
+            mataPelajaran: daftarMapel[Number(mapel)],
+            nilai: Number(nilai)
+          }
+        );
+
+        pesanNilai.textContent =
+          "Nilai berhasil disimpan!";
+
+        pesanNilai.style.color = "#4ade80";
+
+        document.getElementById("nilai").value = "";
+
+      } catch (error) {
+
+        pesanNilai.textContent =
+          "Gagal menyimpan nilai: " + error.code;
+
+        pesanNilai.style.color = "#f87171";
+
+      } finally {
+
+        btnNilai.disabled = false;
+
+      }
+
+    });
+
+    // SIMPAN ABSENSI
+
+    btnAbsen.addEventListener("click", async () => {
+
+      const uid = document.getElementById("namaAbsen").value;
+
+      const tanggal = document.getElementById("tanggal").value;
+
+      const status = document.getElementById("status").value;
+
+      if (!uid || !tanggal) {
+
+        pesanAbsen.textContent =
+          "Nama siswa dan tanggal wajib diisi!";
+
+        pesanAbsen.style.color = "#f87171";
+
+        return;
+      }
+
+      try {
+
+        btnAbsen.disabled = true;
+
+        pesanAbsen.textContent = "Sedang menyimpan...";
+
+        await setDoc(
+          doc(db, "users", uid, "absensi", tanggal),
+          {
+            tanggal: tanggal,
+            status: status
+          }
+        );
+
+        pesanAbsen.textContent =
+          "Absensi berhasil disimpan!";
+
+        pesanAbsen.style.color = "#4ade80";
+
+      } catch (error) {
+
+        pesanAbsen.textContent =
+          "Gagal menyimpan absensi: " + error.code;
+
+        pesanAbsen.style.color = "#f87171";
+
+      } finally {
+
+        btnAbsen.disabled = false;
+
+      }
+
+    });
+
+    // LOGOUT
+
+    document.getElementById("btnLogout")
+      .addEventListener("click", async () => {
+
+        try {
+
+          await signOut(auth);
+
+          sessionStorage.clear();
+
+          location.href = "index.html";
+
+        } catch (error) {
+
+          alert("Logout gagal: " + error.message);
+
+        }
+
+      });
+
+  </script>
+
+</body>
+</html>

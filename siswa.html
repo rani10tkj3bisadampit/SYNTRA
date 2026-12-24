@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Siswa | SYNTRA </title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dash-page">
+  <main class="dash-container">
+
+    <header class="dash-header">
+      <div class="dash-logo">CH</div>
+      <div>
+        <h1>Daftar Siswa</h1>
+        <p>Data Siswa Terdaftar</p>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <h2>Total Siswa</h2>
+      <h1 id="totalSiswa">—</h1>
+    </section>
+
+    <p id="pesan">Memuat daftar siswa...</p>
+    <div id="daftarSiswa"></div>
+
+    <button onclick="location.href='siswa.html'">
+  👥 Daftar Siswa
+    </button>
+
+    <footer>SYNTRA • Version 0.7</footer>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+    import { getAuth, onAuthStateChanged } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    import {
+      getFirestore, collection, query, where, getDocs
+    } from
+      "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyDFLpyYBsHC-Yyllqhk-JAJR3f0q0PY8yc",
+      authDomain: "classhub-ranixtkj3.firebaseapp.com",
+      projectId: "classhub-ranixtkj3",
+      storageBucket: "classhub-ranixtkj3.firebasestorage.app",
+      messagingSenderId: "15566165915",
+      appId: "1:15566165915:web:85078d13688f508484333e"
+    });
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const pesan = document.getElementById("pesan");
+    const daftar = document.getElementById("daftarSiswa");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        location.replace("index.html");
+        return;
+      }
+
+      try {
+        const hasil = await getDocs(
+          query(
+            collection(db, "users"),
+            where("role", "==", "siswa")
+          )
+        );
+
+        document.getElementById("totalSiswa").textContent =
+          hasil.size;
+
+        daftar.replaceChildren();
+
+        pesan.textContent = hasil.empty
+          ? "Belum ada siswa terdaftar."
+          : "";
+
+        let nomor = 1;
+
+        hasil.forEach((dokumen) => {
+          const siswa = dokumen.data();
+
+          const kartu = document.createElement("div");
+          kartu.className = "login-card";
+
+          const nama = document.createElement("h2");
+          nama.textContent = nomor + ". " + siswa.nama;
+
+          kartu.appendChild(nama);
+          daftar.appendChild(kartu);
+
+          nomor++;
+        });
+
+      } catch (error) {
+        pesan.textContent =
+          "Gagal memuat daftar siswa: " + error.code;
+      }
+    });
+  </script>
+</body>
+</html>
